@@ -285,7 +285,7 @@
                             <div class="col-12">
                                 <label for="masDetalle" class="form-label text-white-50 small fw-semibold">Más Detalles / Especificaciones</label>
                                 <textarea class="form-control text-white" 
-                                          style="height: 100px; resize: none;"
+                                          style="min-height: 120px; resize: vertical;"
                                           id="masDetalle" 
                                           name="masDetalle" 
                                           placeholder="Especificaciones técnicas, colores, dimensiones, etc."></textarea>
@@ -462,7 +462,7 @@
                             <div class="col-12">
                                 <label for="edit_masDetalle" class="form-label text-white-50 small fw-semibold">Más Detalles / Especificaciones</label>
                                 <textarea class="form-control text-white" 
-                                          style="height: 100px; resize: none;"
+                                          style="min-height: 120px; resize: vertical;"
                                           id="edit_masDetalle" 
                                           name="masDetalle" 
                                           placeholder="Especificaciones técnicas, colores, dimensiones, etc."></textarea>

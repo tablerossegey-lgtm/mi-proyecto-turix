@@ -148,12 +148,13 @@
                     <div class="cat-grid-card h-100 position-relative shadow-sm"
                         onclick="window.location.href='<?= base_url('frazadas') ?>'"
                         style="cursor: pointer; border: 1.5px solid rgba(255, 193, 7, 0.45);">
-                        <span class="badge bg-warning text-dark position-absolute shadow-sm" 
-                              style="top: 10px; right: 10px; z-index: 5; font-size: 0.65rem; font-weight: 800; border-radius: 50px;">
+                        <span class="badge bg-warning text-dark position-absolute shadow-sm"
+                            style="top: 10px; right: 10px; z-index: 5; font-size: 0.65rem; font-weight: 800; border-radius: 50px;">
                             230+ MODELOS
                         </span>
                         <div class="cat-grid-img-wrapper">
-                            <img src="<?= base_url('images/categorias/Frazadas.jpg') ?>" alt="Frazadas por Encargo" class="cat-grid-img"
+                            <img src="<?= base_url('images/categorias/Frazadas.jpg') ?>" alt="Frazadas por Encargo"
+                                class="cat-grid-img"
                                 onerror="this.src='<?= base_url('images/categorias/SinCategoria.jpg') ?>';">
                         </div>
                         <div class="cat-grid-body">
