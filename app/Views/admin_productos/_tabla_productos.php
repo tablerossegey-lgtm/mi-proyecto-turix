@@ -114,6 +114,30 @@
                                    title="Administrar galería">
                                     <i class="fas fa-photo-video"></i> Galerías
                                 </a>
+                                <?php
+                                    $costoVigente = null;
+                                    if (isset($p['costo_adquisicion']) && $p['costo_adquisicion'] !== null && $p['costo_adquisicion'] !== '') {
+                                        $costoVigente = (float) $p['costo_adquisicion'];
+                                    } elseif (isset($p['ultimo_costo_compra']) && $p['ultimo_costo_compra'] !== null && $p['ultimo_costo_compra'] !== '') {
+                                        $costoVigente = (float) $p['ultimo_costo_compra'];
+                                    }
+                                ?>
+                                <button type="button"
+                                        class="btn btn-turix-purple btn-sm fw-bold rounded-2 shadow-sm btn-movimiento-span"
+                                        title="Registrar movimiento de inventario"
+                                        data-movimiento="<?= htmlspecialchars(json_encode([
+                                            'id'                => (int) $p['id'],
+                                            'codigo_sku'        => $p['codigo_sku'],
+                                            'descripcion'       => $p['descripcion'],
+                                            'foto_url'          => $srcUrl,
+                                            'stock'             => (int) $p['stock'],
+                                            'stock_casa'        => (int) $p['stock_casa'],
+                                            'stock_oficina'     => (int) $p['stock_oficina'],
+                                            'costo_adquisicion' => $costoVigente,
+                                        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>"
+                                        onclick="window.abrirRegistrarMovimiento(JSON.parse(this.dataset.movimiento))">
+                                    <i class="fas fa-exchange-alt"></i> Registrar movimiento
+                                </button>
                             </div>
                         </td>
                     </tr>

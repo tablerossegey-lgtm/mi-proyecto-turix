@@ -9,7 +9,7 @@ class ProductoModel extends Model
     protected $table = 't_inventario';
     protected $primaryKey = 'id';
     protected $returnType = 'array';
-    protected $allowedFields = ['codigo_sku', 'descripcion', 'id_categoria', 'precio', 'stock', 'foto', 'masDetalle', 'precio_promo', 'fecha_inicio_promo', 'fecha_fin_promo'];
+    protected $allowedFields = ['codigo_sku', 'descripcion', 'id_categoria', 'precio', 'costo_adquisicion', 'stock', 'foto', 'masDetalle', 'precio_promo', 'fecha_inicio_promo', 'fecha_fin_promo'];
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
@@ -189,7 +189,8 @@ class ProductoModel extends Model
     {
         return $this->select('t_inventario.*, t_categorias.nombre as nombre_categoria,
             (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 1) AS stock_casa,
-            (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 2) AS stock_oficina')
+            (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 2) AS stock_oficina,
+            (SELECT cpd.costo_real_unit FROM t_compras_proveedor_detalle cpd WHERE cpd.id_producto = t_inventario.id ORDER BY cpd.idDetalle DESC LIMIT 1) AS ultimo_costo_compra')
                     ->join('t_categorias', 't_categorias.idCategoria = t_inventario.id_categoria', 'left')
                     ->find($id);
     }
@@ -206,7 +207,8 @@ class ProductoModel extends Model
         $this->select('t_inventario.*, t_categorias.nombre as nombre_categoria, COUNT(t_inventario_imagenes.id) as total_imagenes, 
             (SELECT COALESCE(SUM(pe.cantidad), 0) FROM t_pedidos_encargados pe WHERE pe.id_producto = t_inventario.id AND pe.estado = \'Pendiente\') as total_encargos_pendientes,
             (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 1) AS stock_casa,
-            (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 2) AS stock_oficina')
+            (SELECT COALESCE(SUM(cantidad), 0) FROM t_inventario_ubicaciones WHERE id_producto = t_inventario.id AND id_ubicacion = 2) AS stock_oficina,
+            (SELECT cpd.costo_real_unit FROM t_compras_proveedor_detalle cpd WHERE cpd.id_producto = t_inventario.id ORDER BY cpd.idDetalle DESC LIMIT 1) AS ultimo_costo_compra')
             ->join('t_categorias', 't_categorias.idCategoria = t_inventario.id_categoria', 'left')
             ->join('t_inventario_imagenes', 't_inventario_imagenes.id_producto = t_inventario.id', 'left')
             ->groupBy('t_inventario.id')

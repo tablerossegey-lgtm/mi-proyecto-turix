@@ -53,7 +53,7 @@ class AdminProductos extends BaseController
             return view('admin_productos/_tabla_productos', $data);
         }
 
-        $data['titulo'] = 'Administración de Galerías de Productos';
+        $data['titulo'] = 'Panel de Gestión de Productos';
         return view('admin_productos/index', $data);
     }
 

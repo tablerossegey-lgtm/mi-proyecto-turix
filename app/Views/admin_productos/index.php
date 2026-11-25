@@ -1,19 +1,22 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<link class="styles-admin-theme" rel="stylesheet" href="<?= base_url('css/admin.css?v=1.4') ?>">
+<link class="styles-admin-theme" rel="stylesheet" href="<?= base_url('css/admin.css?v=1.5') ?>">
 <div class="container py-4">
     <!-- Encabezado -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <h2 class="fw-bold mb-1 admin-title">Panel de Administración de Galerías</h2>
-            <p class="text-muted mb-0">Gestiona las imágenes adicionales y de galería para todo tu catálogo de productos.</p>
+            <h2 class="fw-bold mb-1 admin-title">Panel de Gestión de Productos</h2>
+            <p class="text-muted mb-0">Administra los productos, existencias, galerías y movimientos de inventario de tu catálogo.</p>
             <div class="admin-subtitle-line"></div>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <button type="button" class="btn btn-outline-danger rounded-pill px-3.5 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalConfigVentaEspecial">
                 <i class="fas fa-rocket text-danger"></i> Config. Venta Especial
             </button>
+            <a href="<?= base_url('admin/productos/movimientos') ?>" class="btn btn-turix-purple-solid rounded-pill px-4 fw-bold d-inline-flex align-items-center gap-2 shadow-sm">
+                <i class="fas fa-history"></i> Historial de movimientos
+            </a>
             <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold hover-warning text-dark d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalNuevoProducto">
                 <i class="fas fa-plus text-dark"></i> Nuevo Producto
             </button>
@@ -78,11 +81,13 @@
 
     <!-- Notificaciones flotantes tipo Toast -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        <?php if (session()->getFlashdata('success')): ?>
+        <?php if (session()->getFlashdata('success') || request()->getGet('mov_ok') === '1'): ?>
             <?php 
-                $successMsg = session()->getFlashdata('success');
+                $successMsg = session()->getFlashdata('success') ?: 'Movimiento de inventario registrado y existencias actualizadas correctamente.';
                 $title = '¡Exitoso!';
-                if (stripos($successMsg, 'registrado') !== false) {
+                if (request()->getGet('mov_ok') === '1') {
+                    $title = '¡Movimiento registrado!';
+                } elseif (stripos($successMsg, 'registrado') !== false) {
                     $title = '¡Producto registrado!';
                 } elseif (stripos($successMsg, 'actualizado') !== false) {
                     $title = '¡Producto actualizado!';
@@ -530,6 +535,8 @@
         </div>
     </div>
 
+    <?= $this->include('admin_productos/_modal_movimiento') ?>
+
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
@@ -851,4 +858,6 @@
     updateLimpiarBtnState();
 })();
 </script>
+    <?= $this->include('admin_productos/_modal_movimiento') ?>
+
 <?= $this->endSection() ?>

@@ -315,7 +315,7 @@
                                 <li>
                                     <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 rounded admin-item-gallery"
                                         id="admin-item-gallery" href="<?= base_url('admin/productos') ?>">
-                                        <i class="bi bi-images"></i> Panel Galería
+                                        <i class="bi bi-box-seam"></i> Gestión de Productos
                                     </a>
                                 </li>
                                 <li>

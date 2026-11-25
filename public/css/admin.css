@@ -360,7 +360,9 @@
 
 /* Estilos de Formulario y Modales (admin_productos/index.php) */
 #modalNuevoProducto .modal-content,
-#modalEditarProducto .modal-content {
+#modalEditarProducto .modal-content,
+#modalRegistrarMovimiento .modal-content,
+#modalCancelarMovimiento .modal-content {
     background: #1f222b !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 1.25rem !important;
@@ -368,17 +370,23 @@
 }
 
 #modalNuevoProducto .modal-header,
-#modalEditarProducto .modal-header {
+#modalEditarProducto .modal-header,
+#modalRegistrarMovimiento .modal-header,
+#modalCancelarMovimiento .modal-header {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 #modalNuevoProducto .modal-footer,
-#modalEditarProducto .modal-footer {
+#modalEditarProducto .modal-footer,
+#modalRegistrarMovimiento .modal-footer,
+#modalCancelarMovimiento .modal-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 #modalNuevoProducto .form-label,
-#modalEditarProducto .form-label {
+#modalEditarProducto .form-label,
+#modalRegistrarMovimiento .form-label,
+#modalCancelarMovimiento .form-label {
     color: #e2e8f0 !important;
     font-weight: 600;
     margin-bottom: 0.5rem;
@@ -387,7 +395,11 @@
 #modalNuevoProducto .form-control,
 #modalNuevoProducto .form-select,
 #modalEditarProducto .form-control,
-#modalEditarProducto .form-select {
+#modalEditarProducto .form-select,
+#modalRegistrarMovimiento .form-control,
+#modalRegistrarMovimiento .form-select,
+#modalCancelarMovimiento .form-control,
+#modalCancelarMovimiento .form-select {
     background-color: #2a2e3d !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 0.5rem !important;
@@ -395,17 +407,30 @@
     padding: 0.75rem 1rem !important;
     font-size: 0.9rem !important;
     transition: all 0.25s ease-in-out !important;
+    color-scheme: dark;
+}
+
+#modalRegistrarMovimiento .input-group-text {
+    background-color: #232735 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: rgba(255, 255, 255, 0.65) !important;
 }
 
 #modalNuevoProducto .form-control::placeholder,
-#modalEditarProducto .form-control::placeholder {
+#modalEditarProducto .form-control::placeholder,
+#modalRegistrarMovimiento .form-control::placeholder,
+#modalCancelarMovimiento .form-control::placeholder {
     color: rgba(255, 255, 255, 0.45) !important;
 }
 
 #modalNuevoProducto .form-control:focus,
 #modalNuevoProducto .form-select:focus,
 #modalEditarProducto .form-control:focus,
-#modalEditarProducto .form-select:focus {
+#modalEditarProducto .form-select:focus,
+#modalRegistrarMovimiento .form-control:focus,
+#modalRegistrarMovimiento .form-select:focus,
+#modalCancelarMovimiento .form-control:focus,
+#modalCancelarMovimiento .form-select:focus {
     border-color: #ffc107 !important;
     box-shadow: 0 0 10px rgba(255, 193, 7, 0.3) !important;
     background-color: #313647 !important;
@@ -1151,6 +1176,40 @@
     gap: 0.35rem !important;
     width: 100% !important;
     line-height: 1.25 !important;
+}
+
+.admin-actions-grid .btn-movimiento-span {
+    grid-column: span 2;
+}
+
+.btn-turix-purple {
+    background-color: rgba(139, 92, 246, 0.16) !important;
+    color: #c4b5fd !important;
+    border: 1px solid #8b5cf6 !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+.btn-turix-purple:hover,
+.btn-turix-purple:focus {
+    background-color: #7c3aed !important;
+    color: #ffffff !important;
+    border-color: #7c3aed !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35) !important;
+}
+
+.btn-turix-purple-solid {
+    background-color: #7c3aed !important;
+    color: #ffffff !important;
+    border: 1px solid #7c3aed !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+.btn-turix-purple-solid:hover,
+.btn-turix-purple-solid:focus {
+    background-color: #6d28d9 !important;
+    color: #ffffff !important;
+    border-color: #6d28d9 !important;
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.4) !important;
 }
 
 /* ==========================================================================

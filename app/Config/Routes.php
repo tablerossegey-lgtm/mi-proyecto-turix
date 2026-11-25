@@ -40,6 +40,13 @@ $routes->group('admin', ['filter' => 'adminAuth'], function($routes) {
     $routes->post('productos/eliminar-imagen/(:num)', 'AdminProductos::eliminarImagen/$1');
     $routes->post('productos/actualizar-orden/(:num)', 'AdminProductos::actualizarOrden/$1');
 
+    // Rutas de Movimientos de Inventario (integrado en Gestión de Productos)
+    $routes->get('productos/movimientos', 'InventarioMovimientos::index');
+    $routes->post('productos/movimientos/registrar', 'InventarioMovimientos::registrar');
+    $routes->post('productos/movimientos/cancelar/(:num)', 'InventarioMovimientos::cancelar/$1');
+    $routes->get('productos/movimientos/exportar', 'InventarioMovimientos::exportar');
+    $routes->get('productos/buscar-clientes', 'InventarioMovimientos::buscarClientes');
+
     // Rutas de Pedidos Encargados por Clientes
     $routes->get('encargos', 'PedidosEncargados::index');
     $routes->post('encargos/crear', 'PedidosEncargados::crear');
