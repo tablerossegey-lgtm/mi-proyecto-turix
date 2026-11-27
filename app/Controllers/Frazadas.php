@@ -49,60 +49,69 @@ class Frazadas extends BaseController
             if ($file === '.' || $file === '..')
                 continue;
             $filePath = $this->publicDir . DIRECTORY_SEPARATOR . $file;
-            if (is_file($filePath)) {
-                $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                if (in_array($ext, $allowedExts)) {
-                    // Extraer número del archivo si viene en el nombre (ej: frazada-045.jpeg -> 045)
-                    if (preg_match('/(\d+)/', $file, $matches)) {
-                        $numInt = (int) $matches[1];
-                        $numeroFormateado = str_pad((string) $numInt, 3, '0', STR_PAD_LEFT);
-                    } else {
-                        $numInt = $contador;
-                        $numeroFormateado = str_pad((string) $contador, 3, '0', STR_PAD_LEFT);
-                    }
-
-                    $frazadas[] = [
-                        'id' => $numInt,
-                        'numero' => $numeroFormateado,
-                        'titulo' => 'Modelo #' . $numeroFormateado,
-                        'archivo' => $file,
-                        'categoria' => 'General',
-                        'url' => base_url('uploads/Encargos/Frazadas/' . rawurlencode($file)),
-                        'mtime' => filemtime($filePath)
-                    ];
-                    $contador++;
-                }
+            $itemFrazada = $this->construirItemFrazada($file, $filePath, 'General', rawurlencode($file), $contador);
+            if ($itemFrazada !== null) {
+                $frazadas[] = $itemFrazada;
             }
         }
 
-        // Archivos en subcarpetas (si el usuario las organiza a futuro)
+        // Archivos en subcarpetas (categorías)
         foreach ($subcarpetas as $sub) {
             $subPath = $this->publicDir . DIRECTORY_SEPARATOR . $sub;
             $subFiles = scandir($subPath);
+            natcasesort($subFiles);
             foreach ($subFiles as $file) {
                 if ($file === '.' || $file === '..')
                     continue;
                 $filePath = $subPath . DIRECTORY_SEPARATOR . $file;
-                if (is_file($filePath)) {
-                    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                    if (in_array($ext, $allowedExts)) {
-                        $numeroFormateado = str_pad((string) $contador, 3, '0', STR_PAD_LEFT);
-                        $frazadas[] = [
-                            'id' => $contador,
-                            'numero' => $numeroFormateado,
-                            'titulo' => 'Modelo #' . $numeroFormateado,
-                            'archivo' => $file,
-                            'categoria' => $sub,
-                            'url' => base_url('uploads/Encargos/Frazadas/' . rawurlencode($sub) . '/' . rawurlencode($file)),
-                            'mtime' => filemtime($filePath)
-                        ];
-                        $contador++;
-                    }
+                $urlRel = rawurlencode($sub) . '/' . rawurlencode($file);
+                $itemFrazada = $this->construirItemFrazada($file, $filePath, $sub, $urlRel, $contador);
+                if ($itemFrazada !== null) {
+                    $frazadas[] = $itemFrazada;
                 }
             }
         }
 
+        // Ordenar por número de modelo para mantener secuencia #001, #002... incluso entre subcarpetas
+        usort($frazadas, static fn(array $a, array $b): int => $a['id'] <=> $b['id']);
+
         return $frazadas;
+    }
+
+    /**
+     * Construye el arreglo de metadatos para una imagen de frazada válida.
+     */
+    private function construirItemFrazada(string $file, string $filePath, string $categoria, string $urlRelativa, int &$contador): ?array
+    {
+        if (!is_file($filePath)) {
+            return null;
+        }
+
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'jfif'];
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowedExts, true)) {
+            return null;
+        }
+
+        // Extraer número del archivo si viene en el nombre (ej: frazada-045.jpeg -> 045)
+        if (preg_match('/(\d+)/', $file, $matches)) {
+            $numInt = (int) $matches[1];
+            $numeroFormateado = str_pad((string) $numInt, 3, '0', STR_PAD_LEFT);
+        } else {
+            $numInt = $contador;
+            $numeroFormateado = str_pad((string) $contador, 3, '0', STR_PAD_LEFT);
+        }
+        $contador++;
+
+        return [
+            'id' => $numInt,
+            'numero' => $numeroFormateado,
+            'titulo' => 'Modelo #' . $numeroFormateado,
+            'archivo' => $file,
+            'categoria' => $categoria,
+            'url' => base_url('uploads/Encargos/Frazadas/' . $urlRelativa),
+            'mtime' => filemtime($filePath),
+        ];
     }
 
     /**

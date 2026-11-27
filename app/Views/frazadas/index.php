@@ -60,20 +60,32 @@
     <!-- Filtros por Categoría (si hay subcarpetas o categorías) -->
     <input type="hidden" id="filtroCategoriaFrazada" name="cat" value="<?= esc($categoriaActiva) ?>">
     <?php if (count($categorias) > 1): ?>
-        <div class="mb-4 d-flex flex-wrap gap-2 align-items-center">
-            <span class="text-white-50 small me-2"><i class="bi bi-funnel me-1"></i> Categorías:</span>
+        <div class="mb-4 d-flex flex-wrap gap-2 align-items-center" id="barraCategoriasFrazadas">
+            <span class="text-secondary fw-semibold small me-2"><i class="bi bi-funnel me-1"></i> Categorías:</span>
             <button type="button" 
-                    class="btn btn-sm rounded-pill px-3 <?= empty($categoriaActiva) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-white' ?>"
+                    data-cat=""
+                    class="btn btn-sm rounded-pill px-3 btn-cat-frazada <?= empty($categoriaActiva) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
                     onclick="filtrarCategoriaFrazada('')">
                 Todas (<?= $totalFrazadas ?>)
             </button>
             <?php foreach ($categorias as $c): ?>
                 <button type="button" 
-                        class="btn btn-sm rounded-pill px-3 <?= ($categoriaActiva === $c) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-white' ?>"
+                        data-cat="<?= esc($c) ?>"
+                        class="btn btn-sm rounded-pill px-3 btn-cat-frazada <?= ($categoriaActiva === $c) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
                         onclick="filtrarCategoriaFrazada('<?= esc($c) ?>')">
                     <?= esc($c) ?>
                 </button>
             <?php endforeach; ?>
+            <?php if (session()->get('isLoggedIn')): ?>
+                <button type="button"
+                        id="btnCopiarVinculoFrazadas"
+                        class="btn btn-sm btn-dark rounded-pill px-3 ms-auto d-inline-flex align-items-center gap-1 shadow-sm"
+                        onclick="copiarVinculoFrazadas()"
+                        title="Copiar enlace de la vista actual para compartir">
+                    <i class="bi bi-link-45deg"></i>
+                    <span>Copiar vínculo</span>
+                </button>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -225,6 +237,16 @@ function cambiarPaginaFrazadas(pagina) {
 // Filtrar por categoría
 function filtrarCategoriaFrazada(categoria) {
     document.getElementById('filtroCategoriaFrazada').value = categoria;
+
+    document.querySelectorAll('.btn-cat-frazada').forEach((btn) => {
+        const esActiva = (btn.dataset.cat ?? '') === categoria;
+        btn.classList.toggle('btn-warning', esActiva);
+        btn.classList.toggle('fw-bold', esActiva);
+        btn.classList.toggle('btn-outline-secondary', !esActiva);
+        btn.classList.add('text-dark');
+        btn.classList.remove('text-white');
+    });
+
     const q = document.getElementById('inputBusquedaFrazada').value;
 
     htmx.ajax('POST', '<?= base_url('frazadas/buscar') ?>', {
@@ -239,6 +261,46 @@ function limpiarBusquedaFrazadas() {
     const input = document.getElementById('inputBusquedaFrazada');
     if (input) input.value = '';
     filtrarCategoriaFrazada('');
+}
+
+// Copiar vínculo de la categoría/búsqueda actual (solo visible si está logueado)
+function copiarVinculoFrazadas() {
+    const cat = document.getElementById('filtroCategoriaFrazada')?.value.trim() ?? '';
+    const q = document.getElementById('inputBusquedaFrazada')?.value.trim() ?? '';
+    const url = new URL('<?= base_url('frazadas') ?>', window.location.origin);
+
+    if (cat) url.searchParams.set('cat', cat);
+    if (q) url.searchParams.set('q', q);
+
+    const texto = url.toString();
+    const btn = document.getElementById('btnCopiarVinculoFrazadas');
+
+    const mostrarFeedback = () => {
+        if (!btn) return;
+        const originalHtml = btn.innerHTML;
+        btn.classList.remove('btn-dark');
+        btn.classList.add('btn-success');
+        btn.innerHTML = '<i class="bi bi-check2"></i><span>¡Copiado!</span>';
+        setTimeout(() => {
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-dark');
+            btn.innerHTML = originalHtml;
+        }, 2000);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).then(mostrarFeedback);
+    } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = texto;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        mostrarFeedback();
+    }
 }
 </script>
 <?= $this->endSection() ?>
