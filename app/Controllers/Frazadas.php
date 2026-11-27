@@ -34,9 +34,14 @@ class Frazadas extends BaseController
 
         // Primero revisamos si hay subcarpetas o si todos los archivos están en la raíz
         $subcarpetas = [];
+        $carpetasIgnoradas = ['agotados', 'agotadas', 'pausados', 'pausadas'];
         foreach ($items as $item) {
-            if ($item === '.' || $item === '..')
+            if ($item === '.' || $item === '..' || str_starts_with($item, '_') || str_starts_with($item, '.')) {
                 continue;
+            }
+            if (in_array(strtolower($item), $carpetasIgnoradas, true)) {
+                continue;
+            }
             $fullPath = $this->publicDir . DIRECTORY_SEPARATOR . $item;
             if (is_dir($fullPath)) {
                 $subcarpetas[] = $item;
