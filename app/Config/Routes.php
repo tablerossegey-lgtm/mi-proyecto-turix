@@ -21,6 +21,10 @@ $routes->get('catalogo/detalle/(:num)', 'Catalogo::detalle/$1');
 $routes->get('frazadas', 'Frazadas::index');
 $routes->post('frazadas/buscar', 'Frazadas::buscar');
 
+// Catálogo Especial de Toallas por Encargo
+$routes->get('toallas', 'Toallas::index');
+$routes->post('toallas/buscar', 'Toallas::buscar');
+
 // Rutas de Autenticación
 $routes->get('login', 'AuthController::index');
 $routes->post('login', 'AuthController::login');

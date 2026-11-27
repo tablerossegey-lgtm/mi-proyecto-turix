@@ -285,12 +285,33 @@
                             <i class="bi bi-bag me-1"></i> Catálogo
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= (url_is('frazadas') || strpos(current_url(), 'frazadas') !== false) ? 'active fw-bold text-warning' : 'text-white-50' ?>"
-                            id="nav-link-frazadas" href="<?= base_url('frazadas') ?>">
-                            <i class="bi bi-grid-3x3-gap me-1"></i> Frazadas
-                            <span class="badge bg-warning text-dark rounded-pill ms-1" style="font-size: 0.65rem; padding: 2px 6px;">230+</span>
+                    <?php
+                    $esFrazadas = url_is('frazadas') || strpos(current_url(), 'frazadas') !== false;
+                    $esToallas = url_is('toallas') || strpos(current_url(), 'toallas') !== false;
+                    $esEncargos = $esFrazadas || $esToallas;
+                    ?>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle <?= $esEncargos ? 'active fw-bold text-warning' : 'text-white-50' ?>"
+                            href="#" id="nav-link-encargos" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-stars me-1"></i> Encargos
                         </a>
+                        <ul class="dropdown-menu dropdown-menu-dark shadow-lg border-0 p-2 mt-2 custom-admin-dropdown"
+                            aria-labelledby="nav-link-encargos">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center justify-content-between gap-3 py-2 px-3 rounded <?= $esFrazadas ? 'active fw-bold' : '' ?>"
+                                    id="nav-link-frazadas" href="<?= base_url('frazadas') ?>">
+                                    <span><i class="bi bi-grid-3x3-gap me-2"></i>Frazadas</span>
+                                    <span class="badge bg-warning text-dark rounded-pill" style="font-size: 0.65rem;">490+</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center justify-content-between gap-3 py-2 px-3 rounded <?= $esToallas ? 'active fw-bold' : '' ?>"
+                                    id="nav-link-toallas" href="<?= base_url('toallas') ?>">
+                                    <span><i class="bi bi-grid-3x3-gap me-2"></i>Toallas</span>
+                                    <span class="badge bg-warning text-dark rounded-pill" style="font-size: 0.65rem;">60+</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     <li class="nav-item d-none d-lg-block">
                         <a class="nav-link text-white-50 nav-cart-btn" href="#" data-bs-toggle="modal"

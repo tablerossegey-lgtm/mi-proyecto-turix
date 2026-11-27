@@ -16,7 +16,7 @@
                     Catálogo de Frazadas
                 </h1>
                 <p class="text-white-50 mb-3 fs-6" style="max-width: 650px;">
-                    Explora nuestra colección con <strong>más de <?= $totalFrazadas ?> modelos</strong>. Identifica tu número de modelo favorito y encárgalo directamente con nosotros por WhatsApp.
+                    Explora nuestra colección de <strong>frazadas tipo peluche tamaño matrimonial</strong> con <strong>más de <?= $totalFrazadas ?> modelos</strong>. Identifica tu número de modelo favorito y encárgalo directamente con nosotros por WhatsApp.
                 </p>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     <span class="badge rounded-pill bg-dark border border-secondary text-white-50 px-3 py-2 small">
