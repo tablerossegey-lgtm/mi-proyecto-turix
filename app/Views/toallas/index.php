@@ -60,16 +60,19 @@
     <?php if (!empty($categorias)): ?>
         <div class="mb-4 d-flex flex-wrap gap-2 align-items-center" id="barraCategoriasToallas">
             <span class="text-secondary fw-semibold small me-2"><i class="bi bi-funnel me-1"></i> Categorías:</span>
-            <button type="button" data-cat=""
-                class="btn btn-sm rounded-pill px-3 btn-cat-toalla <?= empty($categoriaActiva) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
-                onclick="filtrarCategoriaToalla('')">
-                Todas (<?= $totalToallas ?>)
-            </button>
+            <?php if (count($categorias) > 1): ?>
+                <button type="button" data-cat=""
+                    class="btn btn-sm rounded-pill px-3 btn-cat-toalla <?= empty($categoriaActiva) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
+                    onclick="filtrarCategoriaToalla('')">
+                    Todas (<?= $totalToallas ?>)
+                </button>
+            <?php endif; ?>
             <?php foreach ($categorias as $c): ?>
+                <?php $esActiva = (count($categorias) === 1 && empty($categoriaActiva)) || ($categoriaActiva === $c); ?>
                 <button type="button" data-cat="<?= esc($c) ?>"
-                    class="btn btn-sm rounded-pill px-3 btn-cat-toalla <?= ($categoriaActiva === $c) ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
+                    class="btn btn-sm rounded-pill px-3 btn-cat-toalla <?= $esActiva ? 'btn-warning fw-bold text-dark' : 'btn-outline-secondary text-dark' ?>"
                     onclick="filtrarCategoriaToalla('<?= esc($c) ?>')">
-                    <?= esc(ucfirst($c)) ?>
+                    <?= esc(ucfirst($c)) ?><?= count($categorias) === 1 ? ' (' . $totalToallas . ')' : '' ?>
                 </button>
             <?php endforeach; ?>
             <?php if (session()->get('isLoggedIn')): ?>
