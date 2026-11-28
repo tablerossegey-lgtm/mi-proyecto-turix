@@ -49,17 +49,6 @@ class Frazadas extends BaseController
         }
         natcasesort($subcarpetas);
 
-        // Archivos en la raíz
-        foreach ($items as $file) {
-            if ($file === '.' || $file === '..')
-                continue;
-            $filePath = $this->publicDir . DIRECTORY_SEPARATOR . $file;
-            $itemFrazada = $this->construirItemFrazada($file, $filePath, 'General', rawurlencode($file), $contador);
-            if ($itemFrazada !== null) {
-                $frazadas[] = $itemFrazada;
-            }
-        }
-
         // Archivos en subcarpetas (categorías)
         foreach ($subcarpetas as $sub) {
             $subPath = $this->publicDir . DIRECTORY_SEPARATOR . $sub;

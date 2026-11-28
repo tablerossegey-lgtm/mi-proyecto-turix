@@ -51,7 +51,7 @@ $hasta = min($paginaActual * $porPagina, $totalFiltradas);
                         <i class="bi bi-tag-fill me-1"></i><?= esc($item['titulo']) ?>
                     </span>
 
-                    <?php if ($item['categoria'] !== 'General'): ?>
+                    <?php if (!empty($item['categoria'])): ?>
                         <span class="badge bg-info text-dark position-absolute shadow-sm"
                             style="top: 10px; right: 10px; z-index: 5; font-size: 0.65rem; border-radius: 50px;">
                             <?= esc($item['categoria']) ?>
