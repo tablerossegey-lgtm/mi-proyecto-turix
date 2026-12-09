@@ -44,6 +44,8 @@ if ($totalPendiente > 0) {
         $mensaje .= "*Abono{$fechaAbonoStr}:* $" . number_format($totalPagadoActivo, 2) . "\n";
     }
     $mensaje .= "*Nuevo Total:* $" . number_format($totalPendiente, 2) . "\n";
+} elseif ($totalPendiente < 0) {
+    $mensaje .= "*¡Felicidades!* Tu cuenta se encuentra liquidada y cuentas con un *saldo a favor* de *$" . number_format(abs($totalPendiente), 2) . "* para tu próximo pedido.\n";
 } else {
     $mensaje .= "*¡Felicidades!* Tu cuenta se encuentra totalmente liquidada al día de hoy.\n";
 }
@@ -83,11 +85,10 @@ $waUrl = "https://wa.me/{$telefonoLimpio}?text=" . urlencode($mensaje);
                     <span class="badge bg-info text-dark rounded-pill"><?= $resumenCupones['cantidad_activos'] ?></span>
                 <?php endif; ?>
             </button>
-            <?php if ($totalPendiente > 0): ?>
-                <button type="button" class="btn btn-warning text-dark rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2" onclick="abrirModalRegistrarAbono(<?= $cliente['idCliente'] ?>, <?= $totalPendiente ?>)">
-                    <i class="fas fa-hand-holding-usd text-dark"></i> Registrar Pago
-                </button>
-            <?php endif; ?>
+            <button type="button" class="btn btn-warning text-dark rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2" onclick="abrirModalRegistrarAbono(<?= $cliente['idCliente'] ?>, <?= $totalPendiente ?>)">
+                <i class="fas <?= $totalPendiente > 0 ? 'fa-hand-holding-usd' : 'fa-piggy-bank' ?> text-dark"></i>
+                <?= $totalPendiente > 0 ? 'Registrar Pago' : 'Registrar Saldo a Favor' ?>
+            </button>
             <button type="button" class="btn btn-success rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-2" onclick="abrirModalNuevaCompra(<?= $cliente['idCliente'] ?>)">
                 <i class="fas fa-cart-plus"></i> Registrar Compra
             </button>
@@ -109,10 +110,17 @@ $waUrl = "https://wa.me/{$telefonoLimpio}?text=" . urlencode($mensaje);
             </div>
         </div>
         <div class="col">
-            <div class="admin-stat-card border border-secondary border-opacity-25 p-3 rounded-3" style="background: rgba(0,0,0,0.15); height: 100%;">
-                <div class="admin-stat-label opacity-75"><i class="fas fa-hourglass-half me-1 text-danger"></i> Total Pendiente</div>
-                <div class="fs-5 fw-bold text-danger mt-1 text-nowrap" id="lbl-total-pendiente">$<?= number_format($totalPendiente, 2) ?></div>
-            </div>
+            <?php if ($totalPendiente < 0): ?>
+                <div class="admin-stat-card border border-success border-opacity-25 p-3 rounded-3" style="background: rgba(25, 135, 84, 0.08); height: 100%;">
+                    <div class="admin-stat-label opacity-75"><i class="fas fa-wallet me-1 text-success"></i> Saldo a Favor</div>
+                    <div class="fs-5 fw-bold text-success mt-1 text-nowrap" id="lbl-total-pendiente">$<?= number_format(abs($totalPendiente), 2) ?></div>
+                </div>
+            <?php else: ?>
+                <div class="admin-stat-card border border-secondary border-opacity-25 p-3 rounded-3" style="background: rgba(0,0,0,0.15); height: 100%;">
+                    <div class="admin-stat-label opacity-75"><i class="fas fa-hourglass-half me-1 text-danger"></i> Total Pendiente</div>
+                    <div class="fs-5 fw-bold text-danger mt-1 text-nowrap" id="lbl-total-pendiente">$<?= number_format($totalPendiente, 2) ?></div>
+                </div>
+            <?php endif; ?>
         </div>
         <div class="col">
             <div class="admin-stat-card border border-secondary border-opacity-25 p-3 rounded-3" style="background: rgba(0,0,0,0.15); height: 100%;">
@@ -685,6 +693,10 @@ $dinPremios = $dinamicasResumen['premios'] ?? [];
         <?php if ($totalPendiente > 0): ?>
             <span class="badge bg-danger rounded-pill fw-bold" id="sidebar-debt-<?= $cliente['idCliente'] ?>">
                 $<?= number_format($totalPendiente, 2) ?>
+            </span>
+        <?php elseif ($totalPendiente < 0): ?>
+            <span class="badge bg-success rounded-pill fw-bold" id="sidebar-debt-<?= $cliente['idCliente'] ?>" title="Saldo a favor">
+                +$<?= number_format(abs($totalPendiente), 2) ?>
             </span>
         <?php else: ?>
             <span class="badge bg-secondary rounded-pill" id="sidebar-debt-<?= $cliente['idCliente'] ?>">

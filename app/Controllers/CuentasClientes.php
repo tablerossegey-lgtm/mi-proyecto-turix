@@ -37,7 +37,7 @@ class CuentasClientes extends BaseController
     {
         $q = $this->request->getVar('q');
         $filter = $this->request->getVar('filter') ?: 'todos';
-        
+
         // Obtener clientes con balances sumados y contadores de entrega
         $db = \Config\Database::connect();
         $builder = $db->table('t_clientes c')
@@ -51,9 +51,9 @@ class CuentasClientes extends BaseController
 
         if (!empty($q)) {
             $builder->groupStart()
-                    ->like('c.nombre', $q)
-                    ->orLike('c.cel', $q)
-                    ->groupEnd();
+                ->like('c.nombre', $q)
+                ->orLike('c.cel', $q)
+                ->groupEnd();
         }
 
         if ($filter === 'entrega') {
@@ -76,9 +76,9 @@ class CuentasClientes extends BaseController
 
     public function obtenerCompras($idCliente)
     {
-        $idClienteCast = (int)$idCliente;
+        $idClienteCast = (int) $idCliente;
         $this->recalcularEstatusCompras($idClienteCast);
-        
+
         $data = $this->obtenerDatosCliente($idClienteCast);
         if (!$data) {
             return $this->response->setStatusCode(404)->setBody('Cliente no encontrado');
@@ -91,11 +91,11 @@ class CuentasClientes extends BaseController
     {
         if ($this->request->isAJAX() || $this->request->getHeaderLine('HX-Request')) {
             $json = $this->request->getJSON(true);
-            $idCliente = (int)($json['id_cliente'] ?? 0);
+            $idCliente = (int) ($json['id_cliente'] ?? 0);
             $fechaCompra = $json['fecha_compra'] ?: date('Y-m-d');
             $estatusCompra = $json['estatus_compra'] ?: '0';
             $productosData = $json['productos'] ?? [];
-            $gastosEnvio = round(max(0.0, (float)($json['gastos_envio'] ?? 0)), 2);
+            $gastosEnvio = round(max(0.0, (float) ($json['gastos_envio'] ?? 0)), 2);
             $beneficio = is_array($json['beneficio'] ?? null) ? $json['beneficio'] : ['modo' => 'ninguno'];
 
             if (empty($idCliente) || empty($productosData)) {
@@ -111,11 +111,11 @@ class CuentasClientes extends BaseController
 
             foreach ($productosData as $prod) {
                 $tipoCompra = $prod['tipo_compra'] ?? 'inventario';
-                $idInventario = (int)($prod['id_inventario'] ?? 0);
-                $cantidad = (int)($prod['cantidad'] ?? 0);
-                $precioUnit = round((float)($prod['precio_unit'] ?? 0.00), 2);
-                $descontarStock = isset($prod['descontar_stock']) ? (bool)$prod['descontar_stock'] : true;
-                $descProducto = trim((string)($prod['desc_producto'] ?? ''));
+                $idInventario = (int) ($prod['id_inventario'] ?? 0);
+                $cantidad = (int) ($prod['cantidad'] ?? 0);
+                $precioUnit = round((float) ($prod['precio_unit'] ?? 0.00), 2);
+                $descontarStock = isset($prod['descontar_stock']) ? (bool) $prod['descontar_stock'] : true;
+                $descProducto = trim((string) ($prod['desc_producto'] ?? ''));
 
                 if ($cantidad <= 0 || $precioUnit < 0) {
                     $db->transRollback();
@@ -145,22 +145,22 @@ class CuentasClientes extends BaseController
                 $subtotalElegible = round($subtotalElegible + $importeOriginal, 2);
 
                 $itemsPreparados[] = [
-                    'idCliente'        => $idCliente,
-                    'fechaCompra'      => $fechaCompra,
-                    'cantidad'         => $cantidad,
-                    'descProducto'     => $descProducto,
-                    'precioUnit'       => $precioUnit,
+                    'idCliente' => $idCliente,
+                    'fechaCompra' => $fechaCompra,
+                    'cantidad' => $cantidad,
+                    'descProducto' => $descProducto,
+                    'precioUnit' => $precioUnit,
                     'importe_original' => $importeOriginal,
-                    'estatusCompra'    => $estatusCompra,
-                    'idInventario'     => $idInventario,
-                    'estatus_entrega'  => 0,
+                    'estatusCompra' => $estatusCompra,
+                    'idInventario' => $idInventario,
+                    'estatus_entrega' => 0,
                 ];
 
                 $itemsTicket[] = "- {$cantidad} {$descProducto}: $" . number_format($importeOriginal, 2);
             }
 
             // Procesar cupón o descuento manual (máximo uno por operación)
-            $modoBeneficio = (string)($beneficio['modo'] ?? 'ninguno');
+            $modoBeneficio = (string) ($beneficio['modo'] ?? 'ninguno');
             $descuentoTotal = 0.00;
             $idCuponAplicado = null;
             $codigoCuponAplicado = null;
@@ -169,7 +169,7 @@ class CuentasClientes extends BaseController
             $cuponBloqueado = null;
 
             if ($modoBeneficio === 'cupon') {
-                $idCuponReq = (int)($beneficio['id_cupon'] ?? 0);
+                $idCuponReq = (int) ($beneficio['id_cupon'] ?? 0);
                 if ($idCuponReq <= 0) {
                     $db->transRollback();
                     return $this->response->setJSON(['success' => false, 'message' => 'Selecciona un cupón válido para aplicar.']);
@@ -198,7 +198,7 @@ class CuentasClientes extends BaseController
                     return $this->response->setJSON(['success' => false, 'message' => 'Este cupón ya fue consumido por otra operación simultánea.']);
                 }
 
-                $cuponBloqueado['usos_realizados'] = (int)$cuponBloqueado['usos_realizados'] + 1;
+                $cuponBloqueado['usos_realizados'] = (int) $cuponBloqueado['usos_realizados'] + 1;
                 $nuevoEstadoCupon = $this->cuponCalculator->resolverEstado($cuponBloqueado, date('Y-m-d'));
                 $this->cuponModel->update($idCuponReq, ['estado' => $nuevoEstadoCupon]);
 
@@ -208,9 +208,9 @@ class CuentasClientes extends BaseController
                 $tipoDescuentoAplicado = 'cupon';
                 $motivoDescuento = $cuponBloqueado['concepto'];
             } elseif ($modoBeneficio === 'manual') {
-                $tipoManual = (string)($beneficio['tipo_manual'] ?? 'fijo');
-                $valorManual = (float)($beneficio['valor_manual'] ?? 0);
-                $motivoManual = trim((string)($beneficio['motivo_manual'] ?? ''));
+                $tipoManual = (string) ($beneficio['tipo_manual'] ?? 'fijo');
+                $valorManual = (float) ($beneficio['valor_manual'] ?? 0);
+                $motivoManual = trim((string) ($beneficio['motivo_manual'] ?? ''));
 
                 $evalManual = $this->cuponCalculator->calcularDescuentoManual($tipoManual, $valorManual, $motivoManual, $subtotalElegible);
                 if (!$evalManual['valid']) {
@@ -231,28 +231,28 @@ class CuentasClientes extends BaseController
 
             foreach ($itemsProrrateados as $item) {
                 $nuevaCompra = [
-                    'idCliente'               => $item['idCliente'],
-                    'fechaCompra'             => $item['fechaCompra'],
-                    'cantidad'                => $item['cantidad'],
-                    'descProducto'            => $item['descProducto'],
-                    'precioUnit'              => $item['precioUnit'],
-                    'totalProduc'             => $item['total_neto'],
-                    'estatusCompra'           => $item['estatusCompra'],
-                    'idInventario'            => $item['idInventario'],
-                    'estatus_entrega'         => $item['estatus_entrega'],
-                    'folio_compra'            => $folioCompra,
-                    'importe_original'        => $item['importe_original'],
-                    'descuento_aplicado'      => $item['descuento_aplicado'],
-                    'id_cupon'                => $idCuponAplicado,
-                    'codigo_cupon'            => $codigoCuponAplicado,
+                    'idCliente' => $item['idCliente'],
+                    'fechaCompra' => $item['fechaCompra'],
+                    'cantidad' => $item['cantidad'],
+                    'descProducto' => $item['descProducto'],
+                    'precioUnit' => $item['precioUnit'],
+                    'totalProduc' => $item['total_neto'],
+                    'estatusCompra' => $item['estatusCompra'],
+                    'idInventario' => $item['idInventario'],
+                    'estatus_entrega' => $item['estatus_entrega'],
+                    'folio_compra' => $folioCompra,
+                    'importe_original' => $item['importe_original'],
+                    'descuento_aplicado' => $item['descuento_aplicado'],
+                    'id_cupon' => $idCuponAplicado,
+                    'codigo_cupon' => $codigoCuponAplicado,
                     'tipo_descuento_aplicado' => $tipoDescuentoAplicado,
-                    'motivo_descuento'        => $motivoDescuento,
-                    'gastos_envio'            => 0.00,
+                    'motivo_descuento' => $motivoDescuento,
+                    'gastos_envio' => 0.00,
                 ];
 
                 $this->cuentaClienteModel->insert($nuevaCompra);
                 if ($firstIdCompra === null) {
-                    $firstIdCompra = (int)$this->cuentaClienteModel->getInsertID();
+                    $firstIdCompra = (int) $this->cuentaClienteModel->getInsertID();
                 }
                 $totalNetoProductos = round($totalNetoProductos + $item['total_neto'], 2);
             }
@@ -260,23 +260,23 @@ class CuentasClientes extends BaseController
             // Gastos de envío (no reciben descuento)
             if ($gastosEnvio > 0) {
                 $this->cuentaClienteModel->insert([
-                    'idCliente'               => $idCliente,
-                    'fechaCompra'             => $fechaCompra,
-                    'cantidad'                => 1,
-                    'descProducto'            => 'Gastos de envío / adicionales',
-                    'precioUnit'              => $gastosEnvio,
-                    'totalProduc'             => $gastosEnvio,
-                    'estatusCompra'           => $estatusCompra,
-                    'idInventario'            => 0,
-                    'estatus_entrega'         => 0,
-                    'folio_compra'            => $folioCompra,
-                    'importe_original'        => $gastosEnvio,
-                    'descuento_aplicado'      => 0.00,
-                    'id_cupon'                => null,
-                    'codigo_cupon'            => null,
+                    'idCliente' => $idCliente,
+                    'fechaCompra' => $fechaCompra,
+                    'cantidad' => 1,
+                    'descProducto' => 'Gastos de envío / adicionales',
+                    'precioUnit' => $gastosEnvio,
+                    'totalProduc' => $gastosEnvio,
+                    'estatusCompra' => $estatusCompra,
+                    'idInventario' => 0,
+                    'estatus_entrega' => 0,
+                    'folio_compra' => $folioCompra,
+                    'importe_original' => $gastosEnvio,
+                    'descuento_aplicado' => 0.00,
+                    'id_cupon' => null,
+                    'codigo_cupon' => null,
                     'tipo_descuento_aplicado' => null,
-                    'motivo_descuento'        => null,
-                    'gastos_envio'            => $gastosEnvio,
+                    'motivo_descuento' => null,
+                    'gastos_envio' => $gastosEnvio,
                 ]);
                 $itemsTicket[] = "- Gastos de envío: $" . number_format($gastosEnvio, 2);
             }
@@ -284,32 +284,32 @@ class CuentasClientes extends BaseController
             $totalCompraAcumulado = round($totalNetoProductos + $gastosEnvio, 2);
 
             // Registrar uso de cupón y bitácora
-            $usuarioId = session()->get('id') ? (int)session()->get('id') : null;
+            $usuarioId = session()->get('id') ? (int) session()->get('id') : null;
             $usuarioNombre = session()->get('nombre_completo') ?: session()->get('nombre_usuario') ?: 'Sistema';
 
             if ($idCuponAplicado !== null) {
                 $this->cuponUsoModel->insert([
-                    'id_cupon'           => $idCuponAplicado,
-                    'id_cliente'         => $idCliente,
-                    'folio_compra'       => $folioCompra,
-                    'id_compra'          => $firstIdCompra,
-                    'fecha_uso'          => date('Y-m-d H:i:s'),
-                    'subtotal_original'  => $subtotalElegible,
+                    'id_cupon' => $idCuponAplicado,
+                    'id_cliente' => $idCliente,
+                    'folio_compra' => $folioCompra,
+                    'id_compra' => $firstIdCompra,
+                    'fecha_uso' => date('Y-m-d H:i:s'),
+                    'subtotal_original' => $subtotalElegible,
                     'descuento_aplicado' => $descuentoTotal,
-                    'total_neto'         => $totalCompraAcumulado,
-                    'estado'             => 'aplicado',
-                    'usuario_id'         => $usuarioId,
-                    'usuario_nombre'     => $usuarioNombre,
+                    'total_neto' => $totalCompraAcumulado,
+                    'estado' => 'aplicado',
+                    'usuario_id' => $usuarioId,
+                    'usuario_nombre' => $usuarioNombre,
                 ]);
 
                 $this->bitacoraModel->registrar([
-                    'id_cupon'        => $idCuponAplicado,
-                    'id_cliente'      => $idCliente,
-                    'accion'          => 'aplicacion',
-                    'folio_compra'    => $folioCompra,
-                    'id_compra'       => $firstIdCompra,
+                    'id_cupon' => $idCuponAplicado,
+                    'id_cliente' => $idCliente,
+                    'accion' => 'aplicacion',
+                    'folio_compra' => $folioCompra,
+                    'id_compra' => $firstIdCompra,
                     'monto_descuento' => $descuentoTotal,
-                    'detalle'         => sprintf(
+                    'detalle' => sprintf(
                         'Cupón %s aplicado a compra %s. Subtotal: $%s, Descuento: -$%s, Total neto: $%s.',
                         $codigoCuponAplicado,
                         $folioCompra,
@@ -320,13 +320,13 @@ class CuentasClientes extends BaseController
                 ]);
             } elseif ($modoBeneficio === 'manual' && $descuentoTotal > 0) {
                 $this->bitacoraModel->registrar([
-                    'id_cupon'        => null,
-                    'id_cliente'      => $idCliente,
-                    'accion'          => 'descuento_manual',
-                    'folio_compra'    => $folioCompra,
-                    'id_compra'       => $firstIdCompra,
+                    'id_cupon' => null,
+                    'id_cliente' => $idCliente,
+                    'accion' => 'descuento_manual',
+                    'folio_compra' => $folioCompra,
+                    'id_compra' => $firstIdCompra,
                     'monto_descuento' => $descuentoTotal,
-                    'detalle'         => sprintf(
+                    'detalle' => sprintf(
                         'Descuento manual aplicado a compra %s. Motivo: %s. Subtotal: $%s, Descuento: -$%s, Total neto: $%s.',
                         $folioCompra,
                         $motivoDescuento,
@@ -405,9 +405,9 @@ class CuentasClientes extends BaseController
 
             return $this->response->setJSON([
                 'success' => true,
-                'folio'   => $folioCompra,
-                'ticket'  => $ticketText,
-                'cel'     => $cliente['cel'] ?? '',
+                'folio' => $folioCompra,
+                'ticket' => $ticketText,
+                'cel' => $cliente['cel'] ?? '',
                 'totalPendiente' => number_format($saldoPendienteActual, 2),
                 'dinamicas_avisos' => $dinamicaAvisos,
                 'message' => 'Compra registrada con éxito.'
@@ -418,8 +418,8 @@ class CuentasClientes extends BaseController
         $idCliente = $this->request->getPost('id_cliente');
         $tipoCompra = $this->request->getPost('tipo_compra'); // 'inventario' o 'libre'
         $fechaCompra = $this->request->getPost('fecha_compra') ?: date('Y-m-d');
-        $cantidad = (int)$this->request->getPost('cantidad');
-        $precioUnit = (float)$this->request->getPost('precio_unit');
+        $cantidad = (int) $this->request->getPost('cantidad');
+        $precioUnit = (float) $this->request->getPost('precio_unit');
         $estatusCompra = $this->request->getPost('estatus_compra') ?: '0'; // '0' = Pendiente, '1' = Pagado
         $descontarStock = $this->request->getPost('descontar_stock') === '1';
 
@@ -431,15 +431,15 @@ class CuentasClientes extends BaseController
         $descProducto = '';
 
         if ($tipoCompra === 'inventario') {
-            $idInventario = (int)$this->request->getPost('id_inventario');
+            $idInventario = (int) $this->request->getPost('id_inventario');
             $producto = $this->productoModel->find($idInventario);
-            
+
             if (!$producto) {
                 return redirect()->back()->with('error', 'Producto de inventario no válido.');
             }
-            
+
             $descProducto = $producto['descripcion'];
-            
+
             // Descontar del stock si corresponde
             if ($descontarStock) {
                 $nuevoStock = $producto['stock'] - $cantidad;
@@ -455,14 +455,14 @@ class CuentasClientes extends BaseController
         $totalProduc = $cantidad * $precioUnit;
 
         $nuevaCompra = [
-            'idCliente'     => $idCliente,
-            'fechaCompra'   => $fechaCompra,
-            'cantidad'      => $cantidad,
-            'descProducto'  => $descProducto,
-            'precioUnit'    => $precioUnit,
-            'totalProduc'   => $totalProduc,
+            'idCliente' => $idCliente,
+            'fechaCompra' => $fechaCompra,
+            'cantidad' => $cantidad,
+            'descProducto' => $descProducto,
+            'precioUnit' => $precioUnit,
+            'totalProduc' => $totalProduc,
             'estatusCompra' => $estatusCompra,
-            'idInventario'  => $idInventario,
+            'idInventario' => $idInventario,
             'estatus_entrega' => 0
         ];
 
@@ -487,8 +487,8 @@ class CuentasClientes extends BaseController
             return redirect()->back()->with('error', 'Compra no encontrada.');
         }
 
-        $cantidadNueva = (int)$this->request->getPost('cantidad');
-        $precioUnitNuevo = round((float)$this->request->getPost('precio_unit'), 2);
+        $cantidadNueva = (int) $this->request->getPost('cantidad');
+        $precioUnitNuevo = round((float) $this->request->getPost('precio_unit'), 2);
         $fechaCompra = $this->request->getPost('fecha_compra') ?: date('Y-m-d');
         $estatusCompra = $this->request->getPost('estatus_compra') ?: '0';
         $descontarStock = $this->request->getPost('descontar_stock') === '1';
@@ -503,10 +503,10 @@ class CuentasClientes extends BaseController
         $db = \Config\Database::connect();
         $db->transBegin();
 
-        $idCliente = (int)$compra['idCliente'];
+        $idCliente = (int) $compra['idCliente'];
         $importeOriginalNuevo = round($cantidadNueva * $precioUnitNuevo, 2);
-        $descuentoItem = round((float)($compra['descuento_aplicado'] ?? 0.00), 2);
-        $idCupon = !empty($compra['id_cupon']) ? (int)$compra['id_cupon'] : null;
+        $descuentoItem = round((float) ($compra['descuento_aplicado'] ?? 0.00), 2);
+        $idCupon = !empty($compra['id_cupon']) ? (int) $compra['id_cupon'] : null;
         $folioCompra = $compra['folio_compra'] ?? null;
 
         // Validar consistencia con descuentos / cupones aplicados
@@ -523,7 +523,7 @@ class CuentasClientes extends BaseController
                         ->where('gastos_envio', 0)
                         ->findAll();
                     foreach ($otrosItems as $oi) {
-                        $origOi = $oi['importe_original'] !== null ? (float)$oi['importe_original'] : (float)$oi['totalProduc'];
+                        $origOi = $oi['importe_original'] !== null ? (float) $oi['importe_original'] : (float) $oi['totalProduc'];
                         $subtotalOtros = round($subtotalOtros + $origOi, 2);
                     }
                 }
@@ -532,7 +532,7 @@ class CuentasClientes extends BaseController
 
                 // Evaluar reglas del cupón simulando que este uso aún está disponible
                 $cuponParaEval = $cupon;
-                $cuponParaEval['usos_realizados'] = max(0, (int)$cupon['usos_realizados'] - 1);
+                $cuponParaEval['usos_realizados'] = max(0, (int) $cupon['usos_realizados'] - 1);
                 if ($cuponParaEval['estado'] === CuponCalculator::ESTADO_UTILIZADO) {
                     $cuponParaEval['estado'] = CuponCalculator::ESTADO_DISPONIBLE;
                 }
@@ -555,10 +555,10 @@ class CuentasClientes extends BaseController
                 $nuevoDescuentoOperacion = $eval['descuento'];
 
                 // Prorratear nuevo descuento entre todos los ítems de la operación
-                $itemsOp = [['idCompra' => (int)$idCompra, 'importe_original' => $importeOriginalNuevo]];
+                $itemsOp = [['idCompra' => (int) $idCompra, 'importe_original' => $importeOriginalNuevo]];
                 foreach ($otrosItems as $oi) {
-                    $origOi = $oi['importe_original'] !== null ? (float)$oi['importe_original'] : (float)$oi['totalProduc'];
-                    $itemsOp[] = ['idCompra' => (int)$oi['idCompra'], 'importe_original' => $origOi];
+                    $origOi = $oi['importe_original'] !== null ? (float) $oi['importe_original'] : (float) $oi['totalProduc'];
+                    $itemsOp[] = ['idCompra' => (int) $oi['idCompra'], 'importe_original' => $origOi];
                 }
                 $prorrateados = $this->cuponCalculator->prorratearDescuentoEnItems($itemsOp, $nuevoDescuentoOperacion);
                 $descuentoItem = $prorrateados[0]['descuento_aplicado'];
@@ -567,7 +567,7 @@ class CuentasClientes extends BaseController
                 for ($i = 1; $i < count($prorrateados); $i++) {
                     $this->cuentaClienteModel->update($prorrateados[$i]['idCompra'], [
                         'descuento_aplicado' => $prorrateados[$i]['descuento_aplicado'],
-                        'totalProduc'        => $prorrateados[$i]['total_neto'],
+                        'totalProduc' => $prorrateados[$i]['total_neto'],
                     ]);
                 }
 
@@ -577,20 +577,20 @@ class CuentasClientes extends BaseController
                         ->where('folio_compra', $folioCompra)
                         ->where('estado', 'aplicado')
                         ->update([
-                            'subtotal_original'  => $subtotalOperacion,
+                            'subtotal_original' => $subtotalOperacion,
                             'descuento_aplicado' => $nuevoDescuentoOperacion,
-                            'total_neto'         => round($subtotalOperacion - $nuevoDescuentoOperacion, 2),
+                            'total_neto' => round($subtotalOperacion - $nuevoDescuentoOperacion, 2),
                         ]);
                 }
 
                 $this->bitacoraModel->registrar([
-                    'id_cupon'        => $idCupon,
-                    'id_cliente'      => $idCliente,
-                    'accion'          => 'edicion',
-                    'folio_compra'    => $folioCompra,
-                    'id_compra'       => (int)$idCompra,
+                    'id_cupon' => $idCupon,
+                    'id_cliente' => $idCliente,
+                    'accion' => 'edicion',
+                    'folio_compra' => $folioCompra,
+                    'id_compra' => (int) $idCompra,
                     'monto_descuento' => $nuevoDescuentoOperacion,
-                    'detalle'         => sprintf(
+                    'detalle' => sprintf(
                         'Compra #%d editada con cupón %s. Nuevo subtotal op.: $%s, Descuento: -$%s.',
                         $idCompra,
                         $cupon['codigo'],
@@ -600,8 +600,8 @@ class CuentasClientes extends BaseController
                 ]);
             }
         } elseif ($descuentoItem > 0) {
-            if (($compra['tipo_descuento_aplicado'] ?? '') === 'manual_porcentaje' && (float)$compra['importe_original'] > 0) {
-                $pct = $descuentoItem / (float)$compra['importe_original'];
+            if (($compra['tipo_descuento_aplicado'] ?? '') === 'manual_porcentaje' && (float) $compra['importe_original'] > 0) {
+                $pct = $descuentoItem / (float) $compra['importe_original'];
                 $descuentoItem = round($importeOriginalNuevo * $pct, 2);
             }
             if ($descuentoItem > $importeOriginalNuevo) {
@@ -617,9 +617,9 @@ class CuentasClientes extends BaseController
         $totalProduc = round(max(0.0, $importeOriginalNuevo - $descuentoItem), 2);
 
         // Validar consistencia financiera si la compra ya estaba pagada y aumentó su importe neto
-        if ($compra['estatusCompra'] == '1' && $totalProduc > (float)$compra['totalProduc']) {
-            $totalPagado = (float)($db->table('t_abono_cliente')->where('idCliente', $idCliente)->selectSum('abono')->get()->getRow()->abono ?? 0.0);
-            $otrasPagadas = (float)($db->table('t_cuenta_cliente')
+        if ($compra['estatusCompra'] == '1' && $totalProduc > (float) $compra['totalProduc']) {
+            $totalPagado = (float) ($db->table('t_abono_cliente')->where('idCliente', $idCliente)->selectSum('abono')->get()->getRow()->abono ?? 0.0);
+            $otrasPagadas = (float) ($db->table('t_cuenta_cliente')
                 ->where('idCliente', $idCliente)
                 ->where('estatusCompra', '1')
                 ->where('idCompra !=', $idCompra)
@@ -633,22 +633,22 @@ class CuentasClientes extends BaseController
         }
 
         // Manejo de Stock en Edición
-        $idInventario = (int)$compra['idInventario'];
+        $idInventario = (int) $compra['idInventario'];
         if ($idInventario > 0 && $descontarStock) {
             $producto = $this->productoModel->find($idInventario);
             if ($producto) {
-                $cantidadDiferencia = $cantidadNueva - (int)$compra['cantidad'];
+                $cantidadDiferencia = $cantidadNueva - (int) $compra['cantidad'];
                 $nuevoStock = $producto['stock'] - $cantidadDiferencia;
                 $this->productoModel->update($idInventario, ['stock' => max(0, $nuevoStock)]);
             }
         }
 
         $updateData = [
-            'fechaCompra'        => $fechaCompra,
-            'cantidad'           => $cantidadNueva,
-            'precioUnit'         => $precioUnitNuevo,
-            'totalProduc'        => $totalProduc,
-            'estatusCompra'      => $estatusCompra,
+            'fechaCompra' => $fechaCompra,
+            'cantidad' => $cantidadNueva,
+            'precioUnit' => $precioUnitNuevo,
+            'totalProduc' => $totalProduc,
+            'estatusCompra' => $estatusCompra,
             'descuento_aplicado' => $descuentoItem,
         ];
         if ($compra['importe_original'] !== null || $descuentoItem > 0) {
@@ -660,8 +660,8 @@ class CuentasClientes extends BaseController
         $db->table('t_ventas_semillas')
             ->where('id_cuenta_cliente', $idCompra)
             ->update([
-                'fecha'        => $fechaCompra,
-                'cantidad'     => $cantidadNueva,
+                'fecha' => $fechaCompra,
+                'cantidad' => $cantidadNueva,
                 'precio_venta' => $precioUnitNuevo,
                 'estatus_pago' => $estatusCompra == '1' ? 'Pagado' : 'Pendiente'
             ]);
@@ -695,22 +695,22 @@ class CuentasClientes extends BaseController
             return redirect()->back()->with('error', 'Compra no encontrada.');
         }
 
-        $idCliente = (int)$compra['idCliente'];
+        $idCliente = (int) $compra['idCliente'];
         $db = \Config\Database::connect();
         $db->transBegin();
 
         // Si es de inventario y se asume que descontó stock, lo devolvemos
-        $idInventario = (int)$compra['idInventario'];
+        $idInventario = (int) $compra['idInventario'];
         if ($idInventario > 0) {
             $producto = $this->productoModel->find($idInventario);
             if ($producto) {
-                $nuevoStock = $producto['stock'] + (int)$compra['cantidad'];
+                $nuevoStock = $producto['stock'] + (int) $compra['cantidad'];
                 $this->productoModel->update($idInventario, ['stock' => $nuevoStock]);
             }
         }
 
         // Revertir uso de cupón si aplica y no quedan más ítems activos de la misma operación
-        $idCupon = !empty($compra['id_cupon']) ? (int)$compra['id_cupon'] : null;
+        $idCupon = !empty($compra['id_cupon']) ? (int) $compra['id_cupon'] : null;
         $folioCompra = $compra['folio_compra'] ?? null;
 
         if ($idCupon !== null) {
@@ -724,7 +724,7 @@ class CuentasClientes extends BaseController
             }
 
             if ($quedanOtros === 0) {
-                $usuarioId = session()->get('id') ? (int)session()->get('id') : null;
+                $usuarioId = session()->get('id') ? (int) session()->get('id') : null;
                 $usoQuery = $db->table('t_cupones_usos')
                     ->where('id_cupon', $idCupon)
                     ->where('estado', 'aplicado');
@@ -734,30 +734,30 @@ class CuentasClientes extends BaseController
                     $usoQuery->where('id_compra', $idCompra);
                 }
                 $usoQuery->update([
-                    'estado'        => 'revertido',
-                    'revertido_en'  => date('Y-m-d H:i:s'),
+                    'estado' => 'revertido',
+                    'revertido_en' => date('Y-m-d H:i:s'),
                     'revertido_por' => $usuarioId,
                 ]);
 
                 $cupon = $db->query('SELECT * FROM t_cupones WHERE id = ? FOR UPDATE', [$idCupon])->getRowArray();
                 if ($cupon) {
-                    $nuevosUsos = max(0, (int)$cupon['usos_realizados'] - 1);
+                    $nuevosUsos = max(0, (int) $cupon['usos_realizados'] - 1);
                     $cupon['usos_realizados'] = $nuevosUsos;
                     $nuevoEstado = $this->cuponCalculator->resolverEstado($cupon, date('Y-m-d'));
 
                     $this->cuponModel->update($idCupon, [
                         'usos_realizados' => $nuevosUsos,
-                        'estado'          => $nuevoEstado,
+                        'estado' => $nuevoEstado,
                     ]);
 
                     $this->bitacoraModel->registrar([
-                        'id_cupon'        => $idCupon,
-                        'id_cliente'      => $idCliente,
-                        'accion'          => 'reversion',
-                        'folio_compra'    => $folioCompra,
-                        'id_compra'       => (int)$idCompra,
-                        'monto_descuento' => (float)($compra['descuento_aplicado'] ?? 0),
-                        'detalle'         => sprintf(
+                        'id_cupon' => $idCupon,
+                        'id_cliente' => $idCliente,
+                        'accion' => 'reversion',
+                        'folio_compra' => $folioCompra,
+                        'id_compra' => (int) $idCompra,
+                        'monto_descuento' => (float) ($compra['descuento_aplicado'] ?? 0),
+                        'detalle' => sprintf(
                             'Reversión de cupón %s por eliminación de compra #%d (%s). Estado restablecido a %s.',
                             $cupon['codigo'],
                             $idCompra,
@@ -811,7 +811,7 @@ class CuentasClientes extends BaseController
             $this->registrarPagoCaja($compra['idCliente'], $compra['totalProduc'], $compra['fechaCompra']);
         }
 
-        $this->recalcularEstatusCompras((int)$compra['idCliente']);
+        $this->recalcularEstatusCompras((int) $compra['idCliente']);
 
         if ($this->request->getHeaderLine('HX-Request')) {
             $data = $this->obtenerDatosCliente($compra['idCliente']);
@@ -823,7 +823,7 @@ class CuentasClientes extends BaseController
 
         // Recalcular saldo total del cliente para enviarlo de vuelta
         $compras = $this->cuentaClienteModel->obtenerComprasPorCliente($compra['idCliente']);
-        
+
         $totalComprasHistorico = 0;
         $totalComprasActivas = 0;
         foreach ($compras as $c) {
@@ -867,16 +867,10 @@ class CuentasClientes extends BaseController
         }
 
         $termClean = trim($term);
-        $cacheKey = 'buscar_prod_' . md5(mb_strtolower($termClean));
-
-        $cached = cache($cacheKey);
-        if ($cached !== null && is_array($cached)) {
-            return $this->response->setJSON($cached);
-        }
 
         try {
             $productos = $this->productoModel->buscarProductos($termClean, null, false, 25);
-            
+
             $output = [];
             foreach ($productos as $p) {
                 $output[] = [
@@ -887,9 +881,6 @@ class CuentasClientes extends BaseController
                     'stock' => $p['stock']
                 ];
             }
-
-            // Cachear resultados por 5 minutos para que búsquedas repetidas sean instantáneas
-            cache()->save($cacheKey, $output, 300);
 
             return $this->response->setJSON($output);
         } catch (\Throwable $e) {
@@ -914,13 +905,13 @@ class CuentasClientes extends BaseController
         }
 
         $this->clienteModel->update($idCliente, [
-            'nombre'      => $nombre,
-            'cel'         => $cel,
+            'nombre' => $nombre,
+            'cel' => $cel,
             'tipoCliente' => $tipoCliente
         ]);
 
         if ($this->request->getHeaderLine('HX-Request')) {
-            $data = $this->obtenerDatosCliente((int)$idCliente);
+            $data = $this->obtenerDatosCliente((int) $idCliente);
             return view('cuentas_clientes/_tabla_compras', $data);
         }
 
@@ -929,8 +920,8 @@ class CuentasClientes extends BaseController
 
     public function registrarAbono()
     {
-        $idCliente = (int)$this->request->getPost('id_cliente');
-        $monto = (float)$this->request->getPost('monto');
+        $idCliente = (int) $this->request->getPost('id_cliente');
+        $monto = (float) $this->request->getPost('monto');
         $fecha = $this->request->getPost('fecha_abono') ?: date('Y-m-d');
 
         if (empty($idCliente) || $monto <= 0) {
@@ -947,18 +938,18 @@ class CuentasClientes extends BaseController
 
         // 1. Registrar el abono en t_abono_cliente
         $db->table('t_abono_cliente')->insert([
-            'idCliente'  => $idCliente,
+            'idCliente' => $idCliente,
             'fechaAbono' => $fecha,
-            'abono'      => $monto,
-            'idCompra'   => 0
+            'abono' => $monto,
+            'idCompra' => 0
         ]);
 
         // 2. Registrar el ingreso en t_caja_chica
         $db->table('t_caja_chica')->insert([
-            'fecha'       => $fecha,
+            'fecha' => $fecha,
             'descripcion' => 'Abono de cliente: ' . $cliente['nombre'],
-            'monto'       => $monto,
-            'tipo'        => 'Ingreso'
+            'monto' => $monto,
+            'tipo' => 'Ingreso'
         ]);
 
         // 3. Recalcular el estatus de todas las compras del cliente cronológicamente
@@ -1002,14 +993,14 @@ class CuentasClientes extends BaseController
     private function recalcularEstatusCompras(int $idCliente)
     {
         $db = \Config\Database::connect();
-        
-        $totalPagado = (float)($db->table('t_abono_cliente')
+
+        $totalPagado = (float) ($db->table('t_abono_cliente')
             ->where('idCliente', $idCliente)
             ->selectSum('abono')
             ->get()
             ->getRow()
             ->abono ?? 0.00);
-            
+
         $compras = $this->cuentaClienteModel
             ->where('idCliente', $idCliente)
             ->orderBy('fechaCompra', 'ASC')
@@ -1020,7 +1011,7 @@ class CuentasClientes extends BaseController
         $sumaPagadas = 0.00;
         foreach ($compras as $c) {
             if ($c['estatusCompra'] == '1') {
-                $sumaPagadas += (float)$c['totalProduc'];
+                $sumaPagadas += (float) $c['totalProduc'];
             }
         }
 
@@ -1029,20 +1020,20 @@ class CuentasClientes extends BaseController
         if ($totalPagado < $sumaPagadas) {
             $saldoRestante = round($totalPagado, 2);
             foreach ($compras as $c) {
-                $totalProduc = round((float)$c['totalProduc'], 2);
+                $totalProduc = round((float) $c['totalProduc'], 2);
                 $nuevoEstatus = '0';
-                
+
                 if ($saldoRestante >= $totalProduc) {
                     $nuevoEstatus = '1';
                     $saldoRestante = round($saldoRestante - $totalProduc, 2);
                 }
-                
+
                 if ($c['estatusCompra'] !== $nuevoEstatus) {
                     $this->cuentaClienteModel->update($c['idCompra'], ['estatusCompra' => $nuevoEstatus]);
-                    
+
                     $db->table('t_ventas_semillas')
-                       ->where('id_cuenta_cliente', $c['idCompra'])
-                       ->update(['estatus_pago' => $nuevoEstatus == '1' ? 'Pagado' : 'Pendiente']);
+                        ->where('id_cuenta_cliente', $c['idCompra'])
+                        ->update(['estatus_pago' => $nuevoEstatus == '1' ? 'Pagado' : 'Pendiente']);
                 }
             }
         } else {
@@ -1053,7 +1044,7 @@ class CuentasClientes extends BaseController
             $sumaPendientes = 0.00;
             foreach ($compras as $c) {
                 if ($c['estatusCompra'] == '0') {
-                    $sumaPendientes += (float)$c['totalProduc'];
+                    $sumaPendientes += (float) $c['totalProduc'];
                 }
             }
 
@@ -1062,10 +1053,10 @@ class CuentasClientes extends BaseController
                 foreach ($compras as $c) {
                     if ($c['estatusCompra'] == '0') {
                         $this->cuentaClienteModel->update($c['idCompra'], ['estatusCompra' => '1']);
-                        
+
                         $db->table('t_ventas_semillas')
-                           ->where('id_cuenta_cliente', $c['idCompra'])
-                           ->update(['estatus_pago' => 'Pagado']);
+                            ->where('id_cuenta_cliente', $c['idCompra'])
+                            ->update(['estatus_pago' => 'Pagado']);
                     }
                 }
             }
@@ -1082,18 +1073,18 @@ class CuentasClientes extends BaseController
 
         // Insertar abono
         $db->table('t_abono_cliente')->insert([
-            'idCliente'  => $idCliente,
+            'idCliente' => $idCliente,
             'fechaAbono' => $fechaPago,
-            'abono'      => $monto,
-            'idCompra'   => 0
+            'abono' => $monto,
+            'idCompra' => 0
         ]);
 
         // Insertar en caja chica
         $db->table('t_caja_chica')->insert([
-            'fecha'       => $fechaPago,
+            'fecha' => $fechaPago,
             'descripcion' => 'Abono de cliente: ' . $nombreCliente,
-            'monto'       => $monto,
-            'tipo'        => 'Ingreso'
+            'monto' => $monto,
+            'tipo' => 'Ingreso'
         ]);
     }
 
@@ -1128,9 +1119,9 @@ class CuentasClientes extends BaseController
             if ($c['estatusCompra'] == '0') {
                 $totalComprasActivas += $c['totalProduc'];
             }
-            
+
             // Contadores de entregas
-            $estEntrega = (int)($c['estatus_entrega'] ?? 0);
+            $estEntrega = (int) ($c['estatus_entrega'] ?? 0);
             if ($estEntrega == 0) {
                 $porEmpacarCount += $c['cantidad'];
             }
@@ -1145,17 +1136,17 @@ class CuentasClientes extends BaseController
         }
 
         $totalPendiente = $totalComprasHistorico - $totalPagadoHistorico;
-        
+
         // Lo abonado hacia las compras pendientes actuales
-        $abonadoActivo = $totalComprasActivas - $totalPendiente;
+        $abonadoActivo = max(0, $totalComprasActivas - max(0, $totalPendiente));
 
         // Cargar cupones y usos del cliente
         $cupones = [];
         $resumenCupones = [
             'total_monetario_disponible' => 0.00,
-            'cantidad_activos'           => 0,
-            'cantidad_porcentuales'      => 0,
-            'total_descuentos_utilizados'=> 0.00,
+            'cantidad_activos' => 0,
+            'cantidad_porcentuales' => 0,
+            'total_descuentos_utilizados' => 0.00,
         ];
 
         if ($db->tableExists('t_cupones')) {
@@ -1166,8 +1157,8 @@ class CuentasClientes extends BaseController
             $totalDescuentosCupon = 0.00;
             foreach ($usosRaw as $uso) {
                 if (($uso['estado'] ?? '') === 'aplicado') {
-                    $totalDescuentosCupon += (float)($uso['descuento_aplicado'] ?? 0);
-                    $cid = (int)$uso['id_cupon'];
+                    $totalDescuentosCupon += (float) ($uso['descuento_aplicado'] ?? 0);
+                    $cid = (int) $uso['id_cupon'];
                     if (!isset($ultimoUsoPorCupon[$cid])) {
                         $ultimoUsoPorCupon[$cid] = $uso;
                     }
@@ -1176,17 +1167,17 @@ class CuentasClientes extends BaseController
 
             $totalDescuentosManuales = 0.00;
             foreach ($compras as $c) {
-                if (empty($c['id_cupon']) && (float)($c['descuento_aplicado'] ?? 0) > 0) {
-                    $totalDescuentosManuales += (float)$c['descuento_aplicado'];
+                if (empty($c['id_cupon']) && (float) ($c['descuento_aplicado'] ?? 0) > 0) {
+                    $totalDescuentosManuales += (float) $c['descuento_aplicado'];
                 }
             }
 
             $hoy = date('Y-m-d');
             foreach ($cuponesRaw as $cupon) {
                 $estadoResuelto = $this->cuponCalculator->resolverEstado($cupon, $hoy);
-                $cid = (int)$cupon['id'];
+                $cid = (int) $cupon['id'];
                 $cupon['estado_resuelto'] = $estadoResuelto;
-                $cupon['usos_disponibles'] = max(0, (int)$cupon['limite_usos'] - (int)$cupon['usos_realizados']);
+                $cupon['usos_disponibles'] = max(0, (int) $cupon['limite_usos'] - (int) $cupon['usos_realizados']);
                 $cupon['ultima_fecha_uso'] = $ultimoUsoPorCupon[$cid]['fecha_uso'] ?? null;
                 $cupon['ultimo_folio_compra'] = $ultimoUsoPorCupon[$cid]['folio_compra'] ?? null;
                 $cupon['ultimo_id_compra'] = $ultimoUsoPorCupon[$cid]['id_compra'] ?? null;
@@ -1202,7 +1193,7 @@ class CuentasClientes extends BaseController
         return [
             'cliente' => $cliente,
             'compras' => $compras,
-            'abonos'  => $abonos,
+            'abonos' => $abonos,
             'cupones' => $cupones,
             'resumenCupones' => $resumenCupones,
             'dinamicasResumen' => $dinamicasResumen,
@@ -1222,7 +1213,7 @@ class CuentasClientes extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Compra no encontrada']);
         }
 
-        $nuevoEstado = (int)$this->request->getPost('estatus_entrega');
+        $nuevoEstado = (int) $this->request->getPost('estatus_entrega');
         if (!in_array($nuevoEstado, [0, 1, 2])) {
             return $this->response->setJSON(['success' => false, 'message' => 'Estado no válido']);
         }
@@ -1234,7 +1225,7 @@ class CuentasClientes extends BaseController
         $porEmpacar = 0;
         $porEntregar = 0;
         foreach ($compras as $c) {
-            $estEntrega = (int)($c['estatus_entrega'] ?? 0);
+            $estEntrega = (int) ($c['estatus_entrega'] ?? 0);
             if ($estEntrega == 0) {
                 $porEmpacar += $c['cantidad'];
             }
@@ -1253,7 +1244,7 @@ class CuentasClientes extends BaseController
 
         return $this->response->setJSON([
             'success' => true,
-            'idCliente' => (int)$compra['idCliente'],
+            'idCliente' => (int) $compra['idCliente'],
             'nuevoEstado' => $nuevoEstado,
             'porEmpacar' => $porEmpacar,
             'porEntregar' => $porEntregar
@@ -1262,9 +1253,9 @@ class CuentasClientes extends BaseController
 
     public function crearCliente()
     {
-        $nombre = trim((string)$this->request->getPost('nombre'));
-        $cel = trim((string)$this->request->getPost('cel'));
-        $tipoCliente = trim((string)$this->request->getPost('tipoCliente')) ?: 'General';
+        $nombre = trim((string) $this->request->getPost('nombre'));
+        $cel = trim((string) $this->request->getPost('cel'));
+        $tipoCliente = trim((string) $this->request->getPost('tipoCliente')) ?: 'General';
 
         if (empty($nombre)) {
             if ($this->request->getHeaderLine('HX-Request')) {
@@ -1283,8 +1274,8 @@ class CuentasClientes extends BaseController
         }
 
         $datos = [
-            'nombre'      => $nombre,
-            'cel'         => $cel,
+            'nombre' => $nombre,
+            'cel' => $cel,
             'tipoCliente' => $tipoCliente
         ];
 
