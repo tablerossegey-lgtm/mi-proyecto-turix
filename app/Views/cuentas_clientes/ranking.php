@@ -19,6 +19,7 @@
                    'anio' => $periodo['anio'],
                    'fecha_inicio' => $periodo['fecha_inicio'],
                    'fecha_fin' => $periodo['fecha_fin'],
+                   'tipo_cliente' => $tipo_cliente,
                    'top' => $top,
                ])) ?>"
                class="btn btn-success rounded-pill px-4 fw-bold d-inline-flex align-items-center gap-2 shadow-sm">
@@ -71,7 +72,7 @@
                     </select>
                 </div>
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-md-2">
                     <label for="filtro-fecha-inicio" class="form-label text-white-50 small fw-semibold mb-1">Fecha inicial</label>
                     <input type="date" name="fecha_inicio" id="filtro-fecha-inicio"
                            class="form-control form-control-sm bg-dark text-white border-secondary"
@@ -79,12 +80,25 @@
                            onchange="seleccionarPersonalizado()">
                 </div>
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-md-2">
                     <label for="filtro-fecha-fin" class="form-label text-white-50 small fw-semibold mb-1">Fecha final</label>
                     <input type="date" name="fecha_fin" id="filtro-fecha-fin"
                            class="form-control form-control-sm bg-dark text-white border-secondary"
                            value="<?= esc($periodo['fecha_fin']) ?>"
                            onchange="seleccionarPersonalizado()">
+                </div>
+
+                <div class="col-6 col-md-2">
+                    <label for="filtro-tipo-cliente" class="form-label text-white-50 small fw-semibold mb-1">Tipo de cliente</label>
+                    <select name="tipo_cliente" id="filtro-tipo-cliente" class="form-select form-select-sm bg-dark text-white border-secondary"
+                            onchange="recargarRanking()">
+                        <option value="" <?= $tipo_cliente === '' ? 'selected' : '' ?>>Todos</option>
+                        <?php foreach ($tipos_cliente_disponibles as $tipoOpt): ?>
+                            <option value="<?= esc($tipoOpt) ?>" <?= $tipo_cliente === $tipoOpt ? 'selected' : '' ?>>
+                                <?= esc($tipoOpt) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
 
                 <div class="col-6 col-md-2">
@@ -107,7 +121,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-md-2 d-grid">
+                <div class="col-6 col-md-2 d-grid">
                     <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill py-2" onclick="recargarRanking()">
                         <i class="fas fa-sync-alt me-1"></i> Aplicar
                     </button>
@@ -156,6 +170,7 @@
         params.set('anio', document.getElementById('filtro-anio').value);
         params.set('fecha_inicio', document.getElementById('filtro-fecha-inicio').value);
         params.set('fecha_fin', document.getElementById('filtro-fecha-fin').value);
+        params.set('tipo_cliente', document.getElementById('filtro-tipo-cliente').value);
         params.set('top', document.getElementById('filtro-top').value);
         if (incluirPartial) {
             params.set('partial', '1');

@@ -10,6 +10,7 @@ $queryDetalle = http_build_query([
     'anio' => $periodo['anio'],
     'fecha_inicio' => $periodo['fecha_inicio'],
     'fecha_fin' => $periodo['fecha_fin'],
+    'tipo_cliente' => $tipo_cliente ?? '',
 ]);
 ?>
 
@@ -167,7 +168,12 @@ $queryDetalle = http_build_query([
                         <tr <?= $rowHighlight ?>>
                             <td class="ps-3 text-center"><?= $badgePos ?></td>
                             <td>
-                                <div class="fw-bold text-white"><?= esc($c['nombre']) ?></div>
+                                <div class="fw-bold text-white">
+                                    <?= esc($c['nombre']) ?>
+                                    <?php if (!empty($c['tipoCliente'])): ?>
+                                        <span class="badge bg-secondary bg-opacity-50 text-light rounded-pill ms-1" style="font-size: 0.65rem; font-weight: 500;"><?= esc($c['tipoCliente']) ?></span>
+                                    <?php endif; ?>
+                                </div>
                                 <?php if (!empty($c['cel'])): ?>
                                     <small class="text-white-50"><i class="fab fa-whatsapp text-success me-1"></i><?= esc($c['cel']) ?></small>
                                 <?php endif; ?>

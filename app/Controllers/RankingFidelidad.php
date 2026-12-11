@@ -65,10 +65,11 @@ class RankingFidelidad extends BaseController
         $ctx = $this->obtenerContextoRanking();
         $periodo = $ctx['periodo'];
         $topLabel = $ctx['top'] === 'todos' ? 'Todos' : 'Top ' . $ctx['top'];
+        $tipoLabel = $ctx['tipo_cliente'] !== '' ? $ctx['tipo_cliente'] : 'Todos';
 
         $rows = [
             [['v' => 'TurixShop - Ranking de Fidelidad de Clientes', 's' => 1]],
-            ['Periodo evaluado:', $periodo['etiqueta']],
+            ['Periodo evaluado:', $periodo['etiqueta'], 'Tipo de cliente:', $tipoLabel],
             ['Filtro de visualización:', $topLabel, 'Generado:', date('d/m/Y H:i')],
             [],
             [
@@ -133,10 +134,12 @@ class RankingFidelidad extends BaseController
         $topRaw = (string) ($this->request->getVar('top') ?: '10');
         $opcionesTopValidas = ['5', '10', '15', '20', '50', 'todos'];
         $top = in_array($topRaw, $opcionesTopValidas, true) ? $topRaw : '10';
+        $tipoCliente = trim((string) ($this->request->getVar('tipo_cliente') ?? ''));
 
         $periodo = $this->calculator->resolverPeriodo($modo, $anio, $fechaInicio, $fechaFin);
         $aniosDisponibles = $this->fidelidadModel->obtenerAniosDisponibles();
-        $clientesMap = $this->fidelidadModel->obtenerClientesMapa();
+        $tiposClienteDisponibles = $this->fidelidadModel->obtenerTiposCliente();
+        $clientesMap = $this->fidelidadModel->obtenerClientesMapa($tipoCliente !== '' ? $tipoCliente : null);
         $operaciones = $this->fidelidadModel->obtenerOperacionesPeriodo(
             $periodo['fecha_inicio'],
             $periodo['fecha_fin']
@@ -152,6 +155,8 @@ class RankingFidelidad extends BaseController
             'titulo' => 'Ranking de Fidelidad de Clientes',
             'periodo' => $periodo,
             'top' => $top,
+            'tipo_cliente' => $tipoCliente,
+            'tipos_cliente_disponibles' => $tiposClienteDisponibles,
             'anios_disponibles' => $aniosDisponibles,
             'ranking_completo' => $rankingCompleto,
             'ranking_visible' => $rankingVisible,

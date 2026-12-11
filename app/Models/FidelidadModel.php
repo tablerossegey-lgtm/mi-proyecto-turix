@@ -55,17 +55,50 @@ class FidelidadModel
     }
 
     /**
+     * Obtiene los tipos de cliente distintos registrados en t_clientes.
+     *
+     * @return string[]
+     */
+    public function obtenerTiposCliente(): array
+    {
+        $builder = $this->db->table('t_clientes')
+            ->select('DISTINCT tipoCliente', false)
+            ->where('tipoCliente IS NOT NULL')
+            ->where('TRIM(tipoCliente) !=', '');
+
+        if (!empty(FidelidadCalculator::CLIENTES_EXCLUIDOS)) {
+            $builder->whereNotIn('idCliente', FidelidadCalculator::CLIENTES_EXCLUIDOS);
+        }
+
+        $rows = $builder->orderBy('tipoCliente', 'ASC')->get()->getResultArray();
+
+        $tipos = [];
+        foreach ($rows as $r) {
+            $t = trim((string) ($r['tipoCliente'] ?? ''));
+            if ($t !== '') {
+                $tipos[] = $t;
+            }
+        }
+
+        return array_values(array_unique($tipos));
+    }
+
+    /**
      * Obtiene mapa de clientes indexado por idCliente.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function obtenerClientesMapa(): array
+    public function obtenerClientesMapa(?string $tipoCliente = null): array
     {
         $builder = $this->db->table('t_clientes')
             ->select('idCliente, nombre, cel, tipoCliente');
 
         if (!empty(FidelidadCalculator::CLIENTES_EXCLUIDOS)) {
             $builder->whereNotIn('idCliente', FidelidadCalculator::CLIENTES_EXCLUIDOS);
+        }
+
+        if ($tipoCliente !== null && trim($tipoCliente) !== '') {
+            $builder->where('tipoCliente', trim($tipoCliente));
         }
 
         $rows = $builder->get()->getResultArray();
